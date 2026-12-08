@@ -1,0 +1,83 @@
+name: Release macOS App & DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Rust toolchain (Universal macOS)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Verify frontend JavaScript syntax
+        run: node --check src/main.js
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Universal macOS .app
+        run: cargo tauri build --target universal-apple-darwin --bundles app --no-sign
+
+      - name: Package .app.zip and .dmg release artifacts
+        shell: bash
+        run: |
+          mkdir -p release-assets dmg-stage
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG_NAME="${{ inputs.tag }}"
+          fi
+          VERSION="${TAG_NAME#v}"
+
+          APP_PATH="src-tauri/target/universal-apple-darwin/release/bundle/macos/TKClean.app"
+          ditto -c -k --sequesterRsrc --keepParent "${APP_PATH}" "release-assets/TKClean_${VERSION}_universal.app.zip"
+
+          cp -R "${APP_PATH}" dmg-stage/
+          ln -s /Applications dmg-stage/Applications
+          hdiutil create -volname "TKClean" -srcfolder dmg-stage -ov -format UDZO "release-assets/TKClean_${VERSION}_universal.dmg"
+
+          (cd release-assets && shasum -a 256 * > SHA256SUMS.txt)
+          ls -lh release-assets
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG_NAME="${{ inputs.tag }}"
+          fi
+          gh release create "${TAG_NAME}" release-assets/* \
+            --title "TKClean ${TAG_NAME}" \
+            --generate-notes

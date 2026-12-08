@@ -1,9 +1,11 @@
 # TKClean — Open-Source macOS Keyboard, Trackpad & Touch Display Cleaning Lock
 
+[![Release](https://img.shields.io/github/v/release/Teddir/tkclean?include_prereleases&label=Release)](https://github.com/Teddir/tkclean/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Teddir/tkclean/total?label=Downloads)](https://github.com/Teddir/tkclean/releases)
+[![macOS CI](https://github.com/Teddir/tkclean/actions/workflows/ci.yml/badge.svg)](https://github.com/Teddir/tkclean/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: macOS](https://img.shields.io/badge/Platform-macOS%2011%2B-black.svg)](#requirements)
 [![Built with Tauri](https://img.shields.io/badge/Built%20with-Tauri%20v2%20%2B%20Rust-24C8DB.svg)](https://tauri.app/)
-[![Native macOS](https://img.shields.io/badge/Native-Cocoa%20%2F%20CoreGraphics%20%2F%20IOKit-lightgrey.svg)](#architecture)
 
 **TKClean** is a lightweight, open-source macOS utility (inspired by KeyboardCleanTool) that temporarily locks your **MacBook keyboard** (including modifier keys and the **Touch Bar**), and optionally your **trackpad, mouse, and PROLED XDR Touch Display**, while darkening all screens so dust and smudges become visible during cleaning.
 
@@ -15,8 +17,9 @@ Designed for safe daily cleaning without accidental keypresses, unintentional cl
 
 - [Key Features](#key-features)
 - [Anti-Lockout Safeguards](#anti-lockout-safeguards)
+- [Download & Install](#download--install)
 - [Requirements](#requirements)
-- [Getting Started (Build from Source)](#getting-started-build-from-source)
+- [Build from Source](#build-from-source)
 - [macOS Accessibility Permission](#macos-accessibility-permission)
 - [Usage Guide](#usage-guide)
 - [Architecture & How It Works](#architecture--how-it-works)
@@ -53,6 +56,21 @@ Unlike strict lock utilities that can trap users if an input device stops respon
 
 ---
 
+## Download & Install
+
+Pre-built macOS `.dmg` and `.app.zip` binaries are published on [**GitHub Releases**](https://github.com/Teddir/tkclean/releases/latest):
+
+1. Download the latest `.dmg` (or `.app.zip`) from the [Releases page](https://github.com/Teddir/tkclean/releases/latest).
+2. Open the `.dmg` and drag **TKClean.app** into your **Applications** folder.
+3. Because community release builds are unsigned, macOS Gatekeeper may show an "unidentified developer" prompt on first launch:
+   - Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**, **or**
+   - Run once in Terminal:
+     ```bash
+     xattr -cr /Applications/TKClean.app
+     ```
+
+---
+
 ## Requirements
 
 - **Operating System**: macOS (Apple Silicon or Intel)
@@ -64,12 +82,12 @@ Unlike strict lock utilities that can trap users if an input device stops respon
 
 ---
 
-## Getting Started (Build from Source)
+## Build from Source
 
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/<your-username>/tkclean.git
+   git clone https://github.com/Teddir/tkclean.git
    cd tkclean
    ```
 
@@ -85,15 +103,15 @@ Unlike strict lock utilities that can trap users if an input device stops respon
    cargo tauri dev
    ```
 
-4. **Build the macOS `.app` bundle**
+4. **Build the macOS `.app` & `.dmg` bundles**
 
    ```bash
-   cargo tauri build --bundles app
+   cargo tauri build --bundles app,dmg
    ```
 
-   The compiled application bundle will be output under:
-   - Release: `src-tauri/target/release/bundle/macos/TKClean.app`
-   - Debug (`cargo tauri build --debug --bundles app`): `src-tauri/target/debug/bundle/macos/TKClean.app`
+   Compiled artifacts will be generated under:
+   - App bundle: `src-tauri/target/release/bundle/macos/TKClean.app`
+   - Disk image: `src-tauri/target/release/bundle/dmg/TKClean_*.dmg`
 
 > **Note for macOS Command Line Tools environments:** If `xcode-select` points to a non-default path or fails in restricted shells, prefix commands with `DEVELOPER_DIR=/Library/Developer/CommandLineTools`.
 
@@ -159,7 +177,7 @@ tkclean/
 │       ├── lib.rs              # Session state machine, Tauri commands & unit tests
 │       ├── macos.rs            # Rust FFI bindings
 │       └── main.rs             # Desktop entry point
-├── .github/                    # GitHub Actions CI & issue/PR templates
+├── .github/                    # GitHub Actions CI/Release & issue/PR templates
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
 ├── SECURITY.md
