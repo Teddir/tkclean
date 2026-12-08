@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TKClean</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="/main.js" defer></script>
+  </head>
+  <body>
+    <!-- Main Control Panel View -->
+    <main id="main-view" class="main-shell hidden">
+      <header class="titlebar" data-tauri-drag-region>
+        <div class="titlebar-brand" data-tauri-drag-region>
+          <span class="app-name">TKClean</span>
+        </div>
+        <button id="accessibility-pill" class="status-pill status-pill--warn" type="button">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="accessibility-pill-label">Checking…</span>
+        </button>
+      </header>
+
+      <div class="content-scroll">
+        <section id="permission-banner" class="notice notice--warn hidden" role="status">
+          <div class="notice-copy">
+            <div class="notice-title">Accessibility access required</div>
+            <p class="notice-desc">
+              Allow TKClean in System Settings so macOS permits blocking keyboard, Touch Bar, trackpad, and touch input.
+            </p>
+          </div>
+          <button id="grant-access-btn" class="btn-subtle" type="button">
+            Open Settings
+          </button>
+        </section>
+
+        <section id="session-summary" class="notice notice--success hidden" role="status">
+          <div class="notice-copy">
+            <div class="notice-title">Session complete</div>
+            <p id="session-summary-desc" class="notice-desc"></p>
+          </div>
+          <button id="dismiss-summary-btn" class="btn-close" type="button" aria-label="Dismiss notice">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </section>
+
+        <section id="error-banner" class="notice notice--error hidden" role="alert">
+          <div class="notice-copy">
+            <div class="notice-title">Could not start cleaning lock</div>
+            <p id="error-banner-desc" class="notice-desc"></p>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Input Locks</h2>
+          <div class="group-card">
+            <label class="row row--interactive" for="opt-keyboard">
+              <span class="row-glyph" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2.25" y="4.75" width="15.5" height="10.5" rx="2" />
+                  <path d="M5.5 8.25h.01M8.5 8.25h.01M11.5 8.25h.01M14.5 8.25h.01M6.5 11.75h7" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="row-copy">
+                <span class="row-label">Keyboard &amp; Touch Bar</span>
+                <span class="row-sub">Keys, modifiers (⌘ ⌥ ⌃ ⇧ Fn), media keys, and Touch Bar</span>
+              </span>
+              <input id="opt-keyboard" type="checkbox" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="row row--interactive" for="opt-touch">
+              <span class="row-glyph" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8" />
+                  <path d="M7 16.75h6M10 7.25v3M8.5 8.75h3" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="row-copy">
+                <span class="row-label">PROLED XDR Touch Display</span>
+                <span class="row-sub">Direct screen touches and digitizer taps without affecting trackpad</span>
+              </span>
+              <input id="opt-touch" type="checkbox" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <div class="row-stack">
+              <label class="row row--interactive" for="opt-trackpad">
+                <span class="row-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2.25" />
+                    <path d="M3.25 13h13.5M10 13v3.75" />
+                  </svg>
+                </span>
+                <span class="row-copy">
+                  <span class="row-label">Trackpad &amp; Mouse</span>
+                  <span class="row-sub">Freeze cursor, clicks, and scrolling while wiping</span>
+                </span>
+                <input id="opt-trackpad" type="checkbox" class="switch-input" />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+              <p id="trackpad-warning" class="row-callout hidden">
+                Cursor will freeze when active. Unlock by pressing and holding the trackpad button, using ⌃⌥⌘U, or waiting for Auto-Unlock.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Display &amp; Power</h2>
+          <div class="group-card">
+            <div class="row-stack">
+              <label class="row row--interactive" for="opt-darken">
+                <span class="row-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M16.5 11.4A6.75 6.75 0 1 1 8.6 3.5a5.4 5.4 0 0 0 7.9 7.9Z" />
+                  </svg>
+                </span>
+                <span class="row-copy">
+                  <span class="row-label">Darken All Screens</span>
+                  <span class="row-sub">Dim every display so smudges and dust stand out</span>
+                </span>
+                <input id="opt-darken" type="checkbox" class="switch-input" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+
+              <div id="dimness-control" class="slider-row">
+                <span class="slider-label">Dimness</span>
+                <input id="opt-opacity" type="range" min="50" max="100" step="1" value="94" aria-label="Screen dimness" />
+                <span class="slider-readout">
+                  <span id="opacity-swatch" class="opacity-swatch" aria-hidden="true"></span>
+                  <span id="opacity-value" class="slider-value">94%</span>
+                </span>
+              </div>
+            </div>
+
+            <label class="row row--interactive" for="opt-awake">
+              <span class="row-glyph" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="10" cy="10" r="3.25" />
+                  <path d="M10 2.75v1.5M10 15.75v1.5M4.87 4.87l1.06 1.06M14.07 14.07l1.06 1.06M2.75 10h1.5M15.75 10h1.5M4.87 15.13l1.06-1.06M14.07 5.93l1.06-1.06" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="row-copy">
+                <span class="row-label">Prevent Display Sleep</span>
+                <span class="row-sub">Keep displays awake until cleaning finishes</span>
+              </span>
+              <input id="opt-awake" type="checkbox" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Unlock &amp; Failsafes</h2>
+          <div class="group-card">
+            <div class="row-stack">
+              <div class="row row--split">
+                <span class="row-copy">
+                  <span class="row-label">Auto-Unlock Timer</span>
+                  <span class="row-sub">Safety timeout to unlock automatically</span>
+                </span>
+                <div id="auto-unlock-pills" class="seg-control" role="group" aria-label="Auto-unlock timer">
+                  <button type="button" class="seg-btn" data-seconds="30">30s</button>
+                  <button type="button" class="seg-btn active" data-seconds="60">1m</button>
+                  <button type="button" class="seg-btn" data-seconds="120">2m</button>
+                  <button type="button" class="seg-btn" data-seconds="300">5m</button>
+                  <button type="button" class="seg-btn" data-seconds="0">Off</button>
+                </div>
+              </div>
+              <p id="timer-off-warning" class="row-callout row-callout--warn hidden">
+                Auto-unlock timer is off. Ensure Hold-to-Unlock or Emergency Shortcut is available.
+              </p>
+            </div>
+
+            <div class="row row--split">
+              <span class="row-copy">
+                <span class="row-label">Hold Duration</span>
+                <span class="row-sub">Trackpad or mouse hold time to unlock</span>
+              </span>
+              <div id="hold-duration-pills" class="seg-control" role="group" aria-label="Hold duration">
+                <button type="button" class="seg-btn active" data-ms="1500">1.5s</button>
+                <button type="button" class="seg-btn" data-ms="2500">2.5s</button>
+                <button type="button" class="seg-btn" data-ms="4000">4.0s</button>
+              </div>
+            </div>
+
+            <label class="row row--interactive" for="opt-emergency">
+              <span class="row-copy">
+                <span class="row-label">Emergency Shortcut (⌃⌥⌘U)</span>
+                <span class="row-sub">Press Control + Option + Command + U to unlock immediately</span>
+              </span>
+              <input id="opt-emergency" type="checkbox" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label id="quick-unlock-row" class="row row--interactive" for="opt-quick-unlock">
+              <span class="row-copy">
+                <span class="row-label">1-Click Unlock on Status Card</span>
+                <span id="quick-unlock-sub" class="row-sub">Show an Unlock button when Trackpad &amp; Mouse is not locked</span>
+              </span>
+              <input id="opt-quick-unlock" type="checkbox" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <footer class="main-footer">
+        <button id="start-cleaning-btn" class="btn-primary" type="button">
+          <svg class="btn-lock-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+            <rect x="4" y="9" width="12" height="8.5" rx="2" />
+            <path d="M6.75 9V6.25a3.25 3.25 0 1 1 6.5 0V9" />
+          </svg>
+          <span id="start-btn-label">Start Cleaning</span>
+        </button>
+        <p id="footer-unlock-hint" class="footer-note">
+          Unlock: Hold trackpad (1.5s) · Status Card button · ⌃⌥⌘U · 1m timer
+        </p>
+      </footer>
+    </main>
+
+    <!-- Floating Status Card HUD View (Shown while Locked) -->
+    <section id="hud-view" class="hud-shell hidden">
+      <div class="hud-card" id="hud-card">
+        <div class="hud-header">
+          <div class="hud-status">
+            <span class="hud-dot" aria-hidden="true"></span>
+            <span>Cleaning Mode</span>
+          </div>
+          <span id="hud-awake-badge" class="hud-tag">Display Awake</span>
+        </div>
+
+        <div class="hud-clock">
+          <div id="hud-elapsed" class="hud-elapsed">00:00</div>
+          <div id="hud-auto-unlock" class="hud-auto-unlock hidden">
+            <span id="hud-auto-unlock-text">Auto-unlock in 00:00</span>
+            <div class="hud-progress-track">
+              <div id="hud-auto-bar-fill" class="hud-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-meta">
+          <div id="hud-locks-row" class="hud-locks-text"></div>
+          <div id="hud-blocked-line" class="hud-blocked-line">Inputs locked — safe to wipe</div>
+        </div>
+
+        <button id="hud-hold-target" class="hud-hold-target" type="button">
+          <span class="ring-wrap" aria-hidden="true">
+            <svg class="progress-ring" viewBox="0 0 48 48">
+              <circle class="ring-bg" cx="24" cy="24" r="20" />
+              <circle id="ring-fg" class="ring-fg" cx="24" cy="24" r="20" />
+            </svg>
+            <span class="ring-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="4.5" y="9" width="11" height="8" rx="1.75" />
+                <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+              </svg>
+            </span>
+          </span>
+          <span class="hold-copy">
+            <span id="hud-hold-title" class="hold-title">Hold trackpad or mouse button</span>
+            <span id="hud-hold-subtitle" class="hold-subtitle">Press &amp; hold 1.5s anywhere to unlock</span>
+          </span>
+        </button>
+
+        <div id="hud-footer" class="hud-footer">
+          <button id="hud-quick-unlock-btn" class="hud-quick-btn hidden" type="button">
+            Unlock Now
+          </button>
+          <span id="hud-failsafe-note" class="hud-failsafe-note"></span>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
